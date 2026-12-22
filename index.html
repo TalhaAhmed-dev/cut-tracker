@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <title>Cut tracker</title>
-<meta name="claude:search" content="A mobile diet and training tracker styled like an iPhone app, with a bottom tab bar and activity-style rings. Tick off two daily meal bowls, water, steps and a timed daily schedule, log sets and weights for a five-day full-body gym plan with exercise swaps, weight-increase hints and a rest timer, follow meal-prep, batch-cooking and grocery checklists, and record weekly weigh-ins against a projected weight line. Similar to Apple Fitness, a workout logger and a meal-prep planner.">
+<meta name="claude:search" content="A mobile diet and training tracker styled like an iPhone app, with a bottom tab bar and activity-style rings. Tick off two daily meal bowls, water, badminton minutes and a timed daily schedule, log sets and weights for a five-day full-body gym plan with exercise swaps, weight-increase hints and a rest timer, follow meal-prep, batch-cooking and grocery checklists, and record weekly weigh-ins against a projected weight line. Similar to Apple Fitness, a workout logger and a meal-prep planner.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#000,#fff);--sub:light-dark(#6c6c70,#98989f);--sep:light-dark(#d1d1d6,#38383a);--fill:light-dark(#e9e9ee,#2c2c2e);--on:light-dark(#fff,#636366);--tint:light-dark(#007aff,#0a84ff);--food:light-dark(#e67700,#ff9f0a);--water:light-dark(#0a9fd8,#64d2ff);--move:light-dark(#ff2d55,#ff375f);--wt:light-dark(#a347d6,#bf5af2);--good:light-dark(#248a3d,#30d158);--bad:light-dark(#d70015,#ff453a);--bar:light-dark(rgba(249,249,249,.92),rgba(22,22,24,.92))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -60,6 +60,7 @@ h2{font-size:22px;line-height:1.2;font-weight:700;letter-spacing:-.2px;margin:28
 .seg button.on{background:var(--on);box-shadow:0 1px 4px rgba(0,0,0,.12)}
 .stp{display:flex;gap:8px;flex:none}
 .stp button{width:44px;height:44px;border-radius:50%;background:var(--fill);color:var(--tint);font-size:24px;line-height:1}
+.stp .b50{font-size:16px;font-weight:700;background:var(--move);color:#fff}
 .num{width:112px;flex:none;text-align:right}
 details{background:var(--card);border-radius:14px;margin-top:12px}
 summary{list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:50px;padding:12px 16px;font-weight:600;cursor:pointer}
@@ -111,6 +112,7 @@ details[open] summary::after{transform:rotate(-135deg)}
 .tick{width:44px;height:44px;border-radius:12px;background:var(--fill);display:grid;place-items:center}
 .tick.on{background:var(--good)}
 .sw{-webkit-appearance:none;appearance:none;font:inherit;font-size:16px;color:var(--tint);background:var(--fill);border:0;border-radius:10px;padding:8px 10px;min-height:44px;width:100%;margin-top:10px}
+.stw{margin:10px 0 0;color:var(--sub);font-size:15px}
 .tip{margin:10px 0 0;padding:9px 12px;border-radius:10px;background:light-dark(#e6f6ea,#10291a);color:var(--good);font-size:15px;font-weight:600}
 </style>
 <style>
@@ -269,10 +271,34 @@ const BW={
   [['calf','smith-calf','sl-calf','lp-calf'],3,'10–15',90,['h-sl-calf','12–20 per leg']]]}
 };
 const HW={'h-gob':'10','h-slrdl':'10','h-heel-gob':'10'};
+// Starting weights for an experienced lifter, weeks 1–2 at 2–3 reps in reserve. h per hand, o one dumbbell, b total with the 20 kg bar, m machine/stack, s per side
+const ST={
+ 'bb-squat':[60,'b'],'box-squat':[50,'b'],'smith-squat':[50,'m'],'leg-press':[100,'m'],stp:[12,'h'],gob:[24,'o'],'bss-q':[12,'h'],
+ ibp:[20,'h'],'inc-machine':[40,'m'],'li-smith':[45,'m'],'li-bb':[45,'b'],'li-cable':[12,'s'],
+ 'sl-curl':[35,'m'],'lying-curl':[30,'m'],'db-lying-curl':[10,'o'],
+ pulldown:[50,'m'],'kn-pulldown':[20,'m'],row:[22,'o'],'bb-row-lat':[50,'b'],
+ 'bb-cable-curl':[7,'s'],'inc-curl':[9,'h'],'bb-curl':[20,'b'],
+ 'bb-bench':[55,'b'],fbp:[22,'h'],'flat-machine':[45,'m'],'flat-smith':[45,'m'],'cable-press':[12,'s'],'ng-dbp':[20,'h'],
+ 'bb-rdl':[60,'b'],rdl:[20,'h'],
+ csr:[16,'h'],'bb-row-mid':[50,'b'],'cable-row-mid':[45,'m'],'machine-row':[45,'m'],
+ 'cable-lat':[5,'s'],lat:[7,'h'],'lying-lat':[5,'h'],'lean-lat':[7,'o'],upright:[25,'b'],
+ 'rope-ext':[15,'m'],'inc-oh-ext':[12,'o'],pushdown:[20,'m'],skull:[20,'b'],'cross-ext':[7,'s'],
+ 'cable-fly':[7,'s'],'stand-fly':[7,'s'],'pec-deck':[40,'m'],'db-fly':[10,'h'],
+ calf:[20,'h'],'smith-calf':[50,'m'],'sl-calf':[16,'o'],'lp-calf':[80,'m'],
+ hc:[12,'h'],'rope-curl':[15,'m'],
+ bss:[12,'h'],'heel-split':[12,'h'],'walk-lunge':[12,'h'],lng:[12,'h'],
+ 'hl-fly':[7,'s'],'decl-dbp':[22,'h'],'decl-machine':[50,'m'],
+ 'leg-ext':[35,'m'],'heel-gob':[20,'o'],
+ 'lat-cable-row':[45,'m'],'csr-lat':[16,'h'],'hk-cable-row':[20,'m'],
+ 'rd-fly':[5,'s'],'rd-cable-row':[20,'m'],'rd-db-row':[8,'h'],
+ sp:[14,'h'],'stand-dbp':[12,'h'],ohp:[30,'b'],'ng-sp':[14,'h'],landmine:[20,'b']
+};
+const UNIT={h:'per hand',o:'one dumbbell',b:'total, bar included',m:'on the machine',s:'per side'};
+const CAL='2026-12-22'; // the light first session: starting weights replace anything lighter logged up to this day
 const slotId=(L,i,s)=>ui.mode==='home'?s[4][0]:((ui.sw&&ui.sw[L+i])||s[5]||s[0][0]);
 const plan=L=>BW[L].ex.map((s,i)=>{const home=ui.mode==='home',id=slotId(L,i,s),v=V[id]||[id,'wr'];return {id,n:v[0],k:v[1],low:!!v[2],s:s[1],r:home?s[4][1]:s[2],rest:s[3],i,alts:home?null:s[0]}});
 const WARM=['5 min easy cardio or skipping','10 bodyweight squats, 10 hip hinges and 10 arm circles each way','1–2 light sets of the first exercise before your working sets'];
-const PROG=['Weeks 1–2: keep 2–3 reps in the tank and avoid getting sore.','After that, push sets closer to failure, with 1–2 reps in the tank.','Hit the top of the rep range on every set: the app shows the weight to try next time (+1 kg upper body, +2 kg lower body).','At home: add reps, then slow the lowering to 4 s.','On this diet, holding your strength counts as success.'];
+const PROG=['Weeks 1–2: keep 2–3 reps in the tank and avoid getting sore.','After that, push sets closer to failure, with 1–2 reps in the tank.','Starting weights are set for an experienced lifter. If set 1 goes past the top of the range with 2+ reps left, go up a step; if you miss the bottom, drop a step.','Hit the top of the rep range on every set: the app shows the weight to try next time (+1 kg upper body, +2 kg lower body).','At home: add reps, then slow the lowering to 4 s.','On this diet, holding your strength counts as success.'];
 
 const ING=[['Chicken breast, boiled (raw weight)','120 g','240 g'],['Eggs, boiled','1 whole + 4 whites','2 whole + 8 whites (10 eggs)'],['Safaid chana','32 g dry (~80 g cooked)','65 g dry'],['Full-fat dahi, strained','300 g → 150 g','600 g → 300 g'],['Cucumber + tomato','100 g + 100 g','200 g + 200 g'],['Cabbage + carrot','60 g + 40 g','120 g + 80 g'],['Lemon juice','1.5 tbsp','2 lemons'],['Mint, chopped','1 tbsp','2 tbsp'],['Chaat masala + roasted zeera','½ tsp each','1 tsp each'],['Black pepper','¼ tsp','½ tsp'],['Salt','⅛ tsp','¼ tsp'],['Flax + sunflower seeds','5 g + 5 g','10 g + 10 g']];
 const EAT=['Put the veg in a bowl.','Add the protein box.','Pour the dressing over and toss.','Top with the seeds.'];
@@ -284,9 +310,9 @@ const FRZ=['Never refreeze a bag once it has thawed.','Forgot to move a bag? Mic
 const SHOP=[['Chicken breast, boneless','1.7 kg'],['Eggs','70 (about 6 dozen)'],['Full-fat dahi','4.2 kg, every 2 days'],['Safaid chana, dry','455 g'],['Cucumber','1.4 kg'],['Tomato','1.4 kg'],['Cabbage','840 g'],['Carrot','560 g'],['Lemons','14'],['Mint','2 bunches'],['Flax seeds','70 g'],['Sunflower seeds, unsalted','70 g']];
 const COST=[['Eggs',1650],['Chicken',1500],['Dahi',1250],['Veg, lemons, mint',800],['Chana, seeds, spices',400]];
 const SPICE='garlic-ginger paste, haldi, black peppercorns, bay leaves, green chilies, chaat masala, roasted zeera, black pepper and salt';
-const ADJ=[['Scale flat for 2 Sundays in a row','Cut chana to 25 g dry per bowl and add 2,000 steps a day.'],['Losing over 1.5 kg a week for 2 weeks (after week 2)','Add a third half-bowl (about 340 kcal).'],['Strength drops on 3+ lifts for 2 weeks, or dizzy in workouts','Add 1 banana before the 6 am workout. No better in a week: add the half-bowl.'],['Constant hunger, poor sleep or irritability for over a week','Add the half-bowl.'],['A missed day or a dawat','Back on plan at the next meal. Don’t fast to make up for it.'],['Pain under the right ribs after meals','See a doctor. Fast weight loss raises gallstone risk.']];
+const ADJ=[['Scale flat for 2 Sundays in a row','Cut chana to 25 g dry per bowl and add 10 min of badminton a day.'],['Losing over 1.5 kg a week for 2 weeks (after week 2)','Add a third half-bowl (about 340 kcal).'],['Strength drops on 3+ lifts for 2 weeks, or dizzy in workouts','Add 1 banana before the 6 am workout. No better in a week: add the half-bowl.'],['Constant hunger, poor sleep or irritability for over a week','Add the half-bowl.'],['A missed day or a dawat','Back on plan at the next meal. Don’t fast to make up for it.'],['Pain under the right ribs after meals','See a doctor. Fast weight loss raises gallstone risk.']];
 const FOOD=['Free drinks: water, black tea or coffee, green tea, unsweetened lemon water.','Chai counts: one doodh patti with 2 tsp sugar is about 140 kcal. At most 1 a day.','Leftover yolks: 8 a day. Don’t eat them; that adds about 440 kcal.','Sardines twice a week: swap one bowl’s chicken for 100 g drained canned sardines.','Vitamin D: 15–20 min of midday sun on your arms.'];
-const RAMR=['Around 8 Feb – 9 Mar 2027, depending on the moon sighting.','Bowl 1 at iftar (break the fast with 1 date and water first), Bowl 2 at sehri.','Train 1.5–2 hours after iftar: 2 sets per exercise, no skipping finisher.','Drink 3 L between iftar and sehri. 5,000 steps a day is enough.','One pakora or samosa is about 150–200 kcal. Count every one.'];
+const RAMR=['Around 8 Feb – 9 Mar 2027, depending on the moon sighting.','Bowl 1 at iftar (break the fast with 1 date and water first), Bowl 2 at sehri.','Train 1.5–2 hours after iftar: 2 sets per exercise, no skipping finisher.','Drink 3 L between iftar and sehri. 30 min of badminton after iftar is enough.','One pakora or samosa is about 150–200 kcal. Count every one.'];
 
 /* ---------- state + sync ---------- */
 const COLS=['days','weights','lifts','checks'];
@@ -383,7 +409,6 @@ function sched(d){
   if(!bs)A('05:50',{id:'bag',txt:"Move tomorrow's bag to the fridge"});
   A('05:50',{id:'dahi',txt:'Put 600 g dahi on to strain'});
   if(tr)A('06:00',train);
-  if(wd===6)A('07:00',{id:'walk',txt:'45-min easy walk'});
   if(wd===0)A('07:00',weigh);
   if(bs)A('10:00',batch);
   A('13:00',bowl(0));A('19:30',bowl(1));
@@ -412,22 +437,22 @@ function srow(o,next){
 }
 function vToday(){
  const d=today(),k=K(d),x=S.days[k]||{},b=x.b||[],R=ram(d),L=tday(d),tr=L.length===1,n=dd(d,START)+1,wd=d.getDay();
- const bw=(b[0]?1:0)+(b[1]?1:0),kc=bw*BOWL.k+(x.chai||0)*CHAI+(x.ban?BAN:0),pr=bw*BOWL.p,w=x.w||0,st=x.steps||0,stT=R?5000:7000;
+ const bw=(b[0]?1:0)+(b[1]?1:0),kc=bw*BOWL.k+(x.chai||0)*CHAI+(x.ban?BAN:0),pr=bw*BOWL.p,w=x.w||0,bd=x.bad||0,bdT=R?30:50;
  const items=sched(d),now=new Date(),nm=now.getHours()*60+now.getMinutes(),next=items.find(o=>!o.done&&mins(o.t)!==null&&mins(o.t)>=nm-30);
  let h=`<header class="top"><small>${fmt(d,{weekday:'long',day:'numeric',month:'long'})}</small><h1>${n>=1?'Day '+n:'Starts Mon 21 Dec'}</h1>${n>=1?`<p class="sub">Week ${Math.floor((n-1)/7)+1} · ${phaseShort(d)}</p>`:''}</header>`;
- h+=`<section class="card rc">${rings([{f:bw/2,c:'--food'},{f:w/3000,c:'--water'},{f:st/stT,c:'--move'}],`Food ${bw} of 2 bowls, water ${lt(w)} of 3 litres, ${st} of ${stT} steps`)}<div class="leg">
+ h+=`<section class="card rc">${rings([{f:bw/2,c:'--food'},{f:w/3000,c:'--water'},{f:bd/bdT,c:'--move'}],`Food ${bw} of 2 bowls, water ${lt(w)} of 3 litres, badminton ${bd} of ${bdT} minutes`)}<div class="leg">
   <div><b class="cf">Food</b><span>${nf(kc)}</span><small> / 1,370 kcal</small><em>${pr} of 136 g protein${x.chai?` · ${x.chai} chai`:''}</em></div>
   <div><b class="cw">Water</b><span>${lt(w)}</span><small> / 3 L</small></div>
-  <div><b class="cm">Steps</b><span>${nf(st)}</span><small> / ${nf(stT)}</small></div></div></section>`;
+  <div><b class="cm">Badminton</b><span>${bd}</span><small> / ${bdT} min</small></div></div></section>`;
  if(tr){const done=x.tr===L;h+=`<button class="card trc" data-a="go" data-v="train"><span class="ic">${BW[L].n}</span><span class="rt"><b>Day ${BW[L].n} · ${BW[L].t}</b><small>${R?'After iftar':'6:00 am'} · ${BW[L].ex.length} exercises · ${setsFor(3,d)===3?'full sets':setsFor(3,d)+' sets each'}</small></span><span class="pill${done?' ok':''}">${done?'Done':'Start'}</span></button>`}
- else h+=`<div class="card trc"><span class="ic rest">Rest</span><span class="rt"><b>Rest day</b><small>${wd===6?'45-min easy walk and your steps':'Weigh-in, progress photo and prep'}</small></span></div>`;
+ else h+=`<div class="card trc"><span class="ic rest">Rest</span><span class="rt"><b>Rest day</b><small>${wd===6?'Badminton is your activity today':'Weigh-in, progress photo and prep'}</small></span></div>`;
  if(wd===0){const wt=S.weights[k],ws=wlist(),prev=ws.filter(z=>z.d<k).pop();
   h+=wt&&wt.kg?`<div class="card wq"><b>Weighed ${nf(wt.kg,1)} kg</b><small class="sub">${prev?(wt.kg<=prev.kg?'Down ':'Up ')+nf(Math.abs(wt.kg-prev.kg),1)+' kg since '+fmt(P(prev.d),{day:'numeric',month:'short'}):'First weigh-in logged'}. Plan for today: ${nf(proj(d),1)} kg.</small></div>`
   :`<div class="card wq"><b>Sunday weigh-in</b><small class="sub">After the toilet, before food or water.</small><div class="wrow"><input id="wq" type="number" inputmode="decimal" step="0.1" placeholder="${prev?nf(prev.kg,1):'95.0'}" aria-label="Weight in kg"><button class="btn" data-a="wquick">Save</button></div></div>`}
  h+=`<h2>Schedule</h2><div class="list ck">${items.map(o=>srow(o,next)).join('')}</div>`;
  h+=`<h2>Log</h2><div class="list">
   <div class="row"><span class="rt"><b>Water</b><small>${lt(w)} of 3 L · 250 ml a tap</small></span><span class="stp"><button data-a="w" data-v="-250" aria-label="Remove 250 ml">−</button><button data-a="w" data-v="250" aria-label="Add 250 ml">+</button></span></div>
-  <div class="row"><label class="rt" for="steps"><b>Steps</b><small>Target ${nf(stT)}</small></label><input id="steps" class="num" type="number" inputmode="numeric" data-i="steps" value="${st||''}" placeholder="0"></div>
+  <div class="row"><span class="rt"><b>Badminton</b><small>${bd} of ${bdT} min · 10 min a tap</small></span><span class="stp"><button data-a="bad" data-v="-10" aria-label="Remove 10 minutes">−</button><button data-a="bad" data-v="10" aria-label="Add 10 minutes">+</button><button class="b50" data-a="bad" data-v="set" aria-label="Played the full ${bdT} minutes">${bdT}</button></span></div>
   <div class="row"><span class="rt"><b>Chai</b><small>${x.chai||0} today · 140 kcal each, max 1</small></span><span class="stp"><button data-a="chai" data-v="-1" aria-label="One less chai">−</button><button data-a="chai" data-v="1" aria-label="One more chai">+</button></span></div>
   ${tr?`<button class="row" data-a="ban"><span class="cb${x.ban?' on':''}"></span><span class="rt"><b>Banana before workout</b><small>+105 kcal, only if workouts feel flat</small></span></button>`:''}
  </div><p class="sync" id="sync">${SY[sy]}</p>`;
@@ -446,17 +471,19 @@ function exCard(e,d,doc,last,L){
  const n=setsFor(e.s,d);
  const cx=(doc.x&&doc.x[e.id])||[],lx=(last&&last.sets)||[];
  const f=e.k==='wr'?['w','r']:['r'],lbl={w:'kg',r:'reps'};
- const ok=cx.slice(0,n).filter(c=>c&&c.ok).length,tip=hint(e,last);
+ const st=ui.mode==='gym'&&e.k==='wr'?ST[e.id]:null,lastW=last?Math.max(0,...last.sets.map(c=>parseFloat(c.w)||0)):0;
+ const useSt=!!st&&(!last||(last.d<=CAL&&lastW<st[0]));
+ const ok=cx.slice(0,n).filter(c=>c&&c.ok).length,tip=useSt?'':hint(e,last);
  const restTxt=(e.rest>=120?e.rest/60+' min':e.rest+' s')+(e.rest===60&&/per leg/.test(e.r)?' per leg':'');
  let rows='';
  for(let s=0;s<n;s++){
-  const c=cx[s]||{},p=lx[s]||lx[lx.length-1]||{};
+  const c=cx[s]||{},p=useSt?{w:String(st[0])}:(lx[s]||lx[lx.length-1]||{});
   const ph=z=>p[z]||(z==='w'&&ui.mode==='home'?(HW[e.id]||'5'):lbl[z]);
   rows+=`<div class="set f${f.length}"><span class="sn">${s+1}</span>${f.map(z=>`<input id="i-${e.id}-${s}-${z}" type="number" inputmode="decimal" step="any" data-i="lift" data-l="${L}" data-e="${e.id}" data-s="${s}" data-f="${z}" value="${esc(c[z]??'')}" placeholder="${esc(ph(z))}" aria-label="Set ${s+1} ${lbl[z]}">`).join('')}<button class="tick${c.ok?' on':''}" data-a="set" data-l="${L}" data-e="${e.id}" data-s="${s}" data-r="${e.rest}" data-pw="${esc(p.w||'')}" data-pr="${esc(p.r||'')}" aria-label="Set ${s+1} done"></button></div>`;
  }
  const hd=`<div class="set f${f.length} hd"><span>Set</span>${f.map(z=>`<span>${lbl[z]}</span>`).join('')}<span></span></div>`;
  const sel=e.alts?`<select class="sw" data-i="swap" data-k="${L}${e.i}" aria-label="Swap ${esc(e.n)}">${e.alts.map((a,j)=>`<option value="${a}"${a===e.id?' selected':''}>${j?'Swap to: ':'Plan: '}${esc(V[a][0])}</option>`).join('')}</select>`:'';
- return `<section class="ex"><div class="eh"><div><b>${esc(e.n)}</b><small>${n} sets × ${esc(e.r)}${n<e.s?` (full plan ${e.s})`:''} · rest ${restTxt}</small></div><span class="cnt">${ok}/${n}</span></div>${sel}${tip?`<p class="tip">${tip}</p>`:''}${hd}${rows}</section>`;
+ return `<section class="ex"><div class="eh"><div><b>${esc(e.n)}</b><small>${n} sets × ${esc(e.r)}${n<e.s?` (full plan ${e.s})`:''} · rest ${restTxt}</small></div><span class="cnt">${ok}/${n}</span></div>${sel}${useSt?`<p class="stw">Starting weight: ${st[0]} kg ${UNIT[st[1]]}</p>`:''}${tip?`<p class="tip">${tip}</p>`:''}${hd}${rows}</section>`;
 }
 function vTrain(){
  const d=today(),k=K(d),sch=tday(d),L=(ui.Ld===k&&ui.L)||(sch.length===1?sch:null),wn=['Mon','Tue','Wed','Thu','Fri'];
@@ -465,7 +492,7 @@ function vTrain(){
  <div class="days">${['A','B','C','D','E'].map((l,i)=>`<button class="${l===L?'on':''}" data-a="day" data-v="${l}" aria-label="Day ${BW[l].n}, ${wn[i]}"><small>${wn[i]}</small><b>${BW[l].n}</b>${l===sch?'<i></i>':''}</button>`).join('')}</div>`;
  const warm=`<details><summary>Warm-up, 5–8 min</summary><ol class="dl">${WARM.map(t=>`<li>${t}</li>`).join('')}</ol></details>`;
  const progn=`<details><summary>How to progress</summary><ul class="dl">${PROG.map(t=>`<li>${t}</li>`).join('')}</ul></details>`;
- if(!L)return h+`<div class="card rest"><b>${d.getDay()===6?'Rest day: 45-min easy walk':'Rest day: weigh-in and progress photo'}</b><p>Pick a day above to make up a missed session.</p></div>`+progn;
+ if(!L)return h+`<div class="card rest"><b>${d.getDay()===6?'Rest day: badminton only':'Rest day: weigh-in and progress photo'}</b><p>Pick a day above to make up a missed session.</p></div>`+progn;
  const doc=S.lifts[k+'_'+L]||{},x=S.days[k]||{},done=x.tr===L,list=plan(L),lasts=list.map(e=>lastFor(e.id,k));
  h+=`<section class="card wh"><small>Day ${BW[L].n}${L===sch?' · today':' · make-up session'}${ui.mode==='home'?' · home':''}</small><b>${BW[L].t}</b><p>${phase(d)}. Built With Science 5-day full body plan. Grey numbers are your last time on each exercise; tick a set to copy them.${ui.mode==='gym'?' No machine free? Use Swap for the plan’s own alternatives.':''}</p></section>`;
  h+=warm+list.map((e,i)=>exCard(e,d,doc,lasts[i],L)).join('');
@@ -510,7 +537,7 @@ function vKitchen(){
 /* ---------- progress ---------- */
 function alerts(ws){const a=[];if(ws.length<2)return a;const l=ws[ws.length-1],ago=ws.filter(w=>dd(P(l.d),P(w.d))>=12).pop();
  if(ago&&dd(P(l.d),P(ago.d))<=21){const ch=l.kg-ago.kg;
-  if(ch>=-0.2)a.push(['Scale flat for 2 weeks','Cut chana to 25 g dry per bowl and add 2,000 steps a day.']);
+  if(ch>=-0.2)a.push(['Scale flat for 2 weeks','Cut chana to 25 g dry per bowl and add 10 min of badminton a day.']);
   if(+P(l.d)>=+P('2027-01-04')&&ch< -3)a.push(['Losing over 1.5 kg a week','Add a third half-bowl (about 340 kcal) to protect muscle.'])}
  return a}
 function vProg(){
@@ -589,7 +616,7 @@ function weekText(d){
  const lines=['Cut tracker: 7 days to '+fmt(d,{weekday:'short',day:'numeric',month:'short',year:'numeric'})];
  for(let i=6;i>=0;i--){
   const day=add(d,-i),k=K(day),x=S.days[k]||{},b=x.b||[],bw=(b[0]?1:0)+(b[1]?1:0),kc=bw*BOWL.k+(x.chai||0)*CHAI+(x.ban?BAN:0);
-  let s=fmt(day,{weekday:'short',day:'numeric',month:'short'})+': bowls '+bw+'/2, '+nf(kc)+' kcal, water '+lt(x.w||0)+' L, steps '+nf(x.steps||0);
+  let s=fmt(day,{weekday:'short',day:'numeric',month:'short'})+': bowls '+bw+'/2, '+nf(kc)+' kcal, water '+lt(x.w||0)+' L, badminton '+(x.bad||0)+' min';
   if(x.chai)s+=', chai '+x.chai;if(x.ban)s+=', banana';
   const ids=Object.keys(S.lifts).filter(id=>id.indexOf(k+'_')===0);
   for(const id of ids){const o=S.lifts[id];if(!o||!o.x)continue;
@@ -621,6 +648,7 @@ function act(a,el){
   case 'w':mut('days',k,o=>{o.w=Math.max(0,Math.min(6000,(o.w||0)+(+v)))});break;
   case 'chai':mut('days',k,o=>{o.chai=Math.max(0,Math.min(9,(o.chai||0)+(+v)))});break;
   case 'ban':mut('days',k,o=>{o.ban=!o.ban});break;
+  case 'bad':mut('days',k,o=>{const T=ram(d)?30:50;o.bad=v==='set'?T:Math.max(0,Math.min(180,(o.bad||0)+(+v)))});break;
   case 'seg':ui[el.dataset.g]=v;render();break;
   case 'day':ui.L=v;ui.Ld=k;render();break;
   case 'set':{const L=el.dataset.l,id=el.dataset.e,s=+el.dataset.s;let on=false;
